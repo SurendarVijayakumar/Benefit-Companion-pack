@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senior Benefits Companion - OBBBA AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><defs><radialGradient id="a" cx="50%" cy="0%" r="100%"><stop offset="0%" stop-color="%23ffffff" stop-opacity="0.1"/><stop offset="100%" stop-color="%23ffffff" stop-opacity="0"/></radialGradient></defs><rect width="100" height="20" fill="url(%23a)"/></svg>');
+            opacity: 0.1;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 0;
+            min-height: 80vh;
+        }
+
+        .agents-panel {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .chat-panel {
+            background: white;
+            border-left: 3px solid #e9ecef;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .agent-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .agent-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .agent-card:hover::before {
+            left: 100%;
+        }
+
+        .agent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            border-color: #3498db;
+        }
+
+        .agent-card.active {
+            border-color: #27ae60;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .agent-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .agent-card.active .agent-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .agent-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .agent-card.active .agent-title {
+            color: white;
+        }
+
+        .agent-desc {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            line-height: 1.4;
+        }
+
+        .agent-card.active .agent-desc {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .chat-header {
+            padding: 20px 30px;
+            border-bottom: 2px solid #ecf0f1;
+            background: linear-gradient(135deg, #ecf0f1, #bdc3c7);
+        }
+
+        .chat-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .chat-subtitle {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.ai {
+            text-align: left;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            padding: 15px 20px;
+            border-radius: 20px;
+            max-width: 80%;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .message.ai .message-bubble {
+            background: linear-gradient(135deg, #ecf0f1, #d5dbdb);
+            color: #2c3e50;
+            border: 2px solid #bdc3c7;
+        }
+
+        .cost-breakdown {
+            background: linear-gradient(135deg, #e8f5e8, #d4edda);
+            border: 2px solid #27ae60;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            animation: pulse 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(39, 174, 96, 0.2);
+        }
+
+        .cost-item:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #27ae60;
+        }
+
+        .input-area {
+            padding: 20px 30px;
+            border-top: 2px solid #ecf0f1;
+            background: white;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #ecf0f1;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.1);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3);
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            color: #7f8c8d;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 3px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #bdc3c7;
+            animation: typingBounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .member-info {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 2px solid #f39c12;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .member-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .member-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #2c3e50;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .chat-panel {
+                border-left: none;
+                border-top: 3px solid #e9ecef;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Senior Benefits Companion</h1>
+            <p>Your AI-Powered Guide to OBBBA Benefits & Medicare Clarity</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="agents-panel">
+                <div class="member-info">
+                    <div class="member-name">👤 Margaret Johnson, Age 68</div>
+                    <div class="member-details">
+                        <div><strong>Medicare:</strong> Plan G</div>
+                        <div><strong>Status:</strong> Married</div>
+                        <div><strong>State:</strong> California</div>
+                        <div><strong>OBBBA:</strong> Eligible</div>
+                    </div>
+                </div>
+                
+                <div class="agent-card" data-agent="cost-calculator">
+                    <div class="agent-icon">💰</div>
+                    <div class="agent-title">True Cost Calculator</div>
+                    <div class="agent-desc">Shows real monthly healthcare costs after OBBBA deductions and Medicare benefits</div>
+                </div>
+                
+                <div class="agent-card" data-agent="billing-transparency">
+                    <div class="agent-icon">📋</div>
+                    <div class="agent-title">Billing Transparency</div>
+                    <div class="agent-desc">Translates EOBs into plain English with clear OBBBA impact context</div>
+                </div>
+                
+                <div class="agent-card" data-agent="plan-guidance">
+                    <div class="agent-icon">🎯</div>
+                    <div class="agent-title">Plan Guidance</div>
+                    <div class="agent-desc">Recommends best Medicare plans given your new OBBBA tax benefits</div>
+                </div>
+                
+                <div class="agent-card" data-agent="wellness-outreach">
+                    <div class="agent-icon">❤️</div>
+                    <div class="agent-title">Wellness & Outreach</div>
+                    <div class="agent-desc">Proactive reminders for screenings and care with affordability context</div>
+                </div>
+                
+                <div class="agent-card" data-agent="support">
+                    <div class="agent-icon">🤝</div>
+                    <div class="agent-title">Smart Support</div>
+                    <div class="agent-desc">Escalates complex issues to human agents with AI-prepared summaries</div>
+                </div>
+            </div>
+            
+            <div class="chat-panel">
+                <div class="chat-header">
+                    <div class="chat-title" id="chat-title">Welcome to Your Benefits Companion</div>
+                    <div class="chat-subtitle" id="chat-subtitle">Select an agent or ask me anything about your OBBBA benefits</div>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message ai">
+                        <div class="message-bubble">
+                            👋 Hello Margaret! I'm your Senior Benefits Companion, powered by Wipro's Agentic AI. I'm here to help you understand how the OBBBA (One Big Beautiful Bill Act) affects your Medicare costs and benefits.
+                            <br><br>
+                            With your new $12,000 senior deduction (married filing jointly) and untaxed Social Security, I can show you exactly how much you'll save on healthcare costs!
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="typing-indicator" id="typing-indicator">
+                    <span>AI is thinking</span>
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+                
+                <div class="input-area">
+                    <div class="quick-actions">
+                        <button class="quick-btn" onclick="quickAction('monthly-costs')">Show My Monthly Costs</button>
+                        <button class="quick-btn" onclick="quickAction('compare-plans')">Compare Plans</button>
+                        <button class="quick-btn" onclick="quickAction('explain-eob')">Explain My EOB</button>
+                        <button class="quick-btn" onclick="quickAction('wellness-reminders')">Wellness Check</button>
+                    </div>
+                    <div class="input-container">
+                        <input type="text" class="chat-input" id="chat-input" placeholder="Ask me about your OBBBA benefits, Medicare costs, or healthcare plans...">
+                        <button class="send-btn" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentAgent = null;
+        let messageHistory = [];
+
+        // Agent responses database
+        const agentResponses = {
+            'cost-calculator': {
+                title: 'True Cost Calculator Agent',
+                subtitle: 'Calculating your real healthcare costs after OBBBA benefits',
+                responses: {
+                    'monthly-costs': {
+                        message: `📊 Here's your **True Monthly Healthcare Cost** after OBBBA benefits:
+                        
+I've calculated your real costs by combining your Medicare premiums, OBBBA deductions, and tax relief.`,
+                        breakdown: {
+                            'Medicare Part B Premium': '$174.70',
+                            'Medicare Part G Supplement': '$165.00',
+                            'Prescription Drug Plan': '$45.50',
+                            'Gross Monthly Cost': '$385.20',
+                            'OBBBA Senior Deduction Benefit': '-$85.20',
+                            'Social Security Tax Relief': '-$45.00',
+                            'Your True Net Cost': '$255.00'
+                        },
+                        follow_up: 'With OBBBA, you\'re saving **$130.20 per month** compared to pre-OBBBA costs! Would you like me to show how switching plans could save you even more?'
+                    },
+                    'compare-plans': {
+                        message: `🔍 **Plan Comparison with OBBBA Benefits**:
+                        
+Let me show you how different Medicare plans perform with your OBBBA tax advantages:`,
+                        breakdown: {
+                            'Current Plan G (Net Cost)': '$255.00/mo',
+                            'Plan N with OBBBA': '$195.00/mo', 
+                            'Medicare Advantage': '$145.00/mo',
+                            'Potential Monthly Savings': 'Up to $110.00',
+                            'Annual Savings': 'Up to $1,320.00'
+                        },
+                        follow_up: '💡 **Recommendation**: Plan N could save you $720/year after OBBBA benefits, with minimal impact on your coverage!'
+                    }
+                }
+            },
+            'billing-transparency': {
+                title: 'Billing Transparency Agent',
+                subtitle: 'Making your medical bills crystal clear',
+                responses: {
+                    'explain-eob': {
+                        message: `📄 Let me break down your recent EOB in simple terms:
+                        
+**Your Recent Visit to Dr. Smith (Cardiology)**`,
+                        breakdown: {
+                            'Total Charged by Provider': '$450.00',
+                            'Medicare Approved Amount': '$320.00',
+                            'Medicare Paid (80%)': '$256.00',
+                            'Your Plan G Covered': '$64.00',
+                            'OBBBA Tax Credit Applied': '$15.00',
+                            'You Actually Owe': '$0.00'
+                        },
+                        follow_up: '✅ **Good news!** This visit cost you $0 out of pocket thanks to your Plan G coverage and OBBBA credits. The $15 OBBBA credit will appear on your next tax filing.'
+                    }
+                }
+            },
+            'plan-guidance': {
+                title: 'Plan Guidance Agent',
+                subtitle: 'Finding the perfect Medicare plan for your OBBBA benefits',
+                responses: {
+                    'compare-plans': {
+                        message: `🎯 **Personalized Plan Recommendations** based on your OBBBA benefits:
+                        
+I've analyzed 47 available plans in California. Here are your top options:`,
+                        breakdown: {
+                            '🥇 Medicare Advantage Plan': '$45/mo net cost',
+                            '🥈 Plan N + Drug Plan': '$195/mo net cost',
+                            '🥉 Your Current Plan G': '$255/mo net cost',
+                            'Best Value Recommendation': 'Switch to Plan N',
+                            'Annual Savings Potential': '$720.00'
+                        },
+                        follow_up: '🔄 Would you like me to help you model a "what-if" scenario for switching plans? I can show you exactly how it affects your monthly budget.'
+                    }
+                }
+            },
+            'wellness-outreach': {
+                title: 'Wellness & Outreach Agent',
+                subtitle: 'Keeping you healthy with proactive care reminders',
+                responses: {
+                    'wellness-reminders': {
+                        message: `❤️ **Your Personalized Wellness Dashboard**:
+                        
+Here are your upcoming health priorities, with OBBBA affordability context:`,
+                        breakdown: {
+                            '🩺 Annual Physical (Due Feb 15)': 'FREE - Covered 100%',
+                            '💊 Prescription Refill (3 days left)': '$15 copay after OBBBA',
+                            '👁️ Eye Exam (Overdue)': '$25 with Plan G + OBBBA',
+                            '🦷 Dental Cleaning (Recommended)': 'Not covered - Budget $180',
+                            '💉 Flu Shot': 'FREE at CVS/Walgreens'
+                        },
+                        follow_up: '📅 I can schedule these appointments for you and send calendar reminders. Would you like me to find the nearest providers that accept your insurance?'
+                    }
+                }
+            },
+            'support': {
+                title: 'Smart Support Agent',
+                subtitle: 'Connecting you with expert human help when needed',
+                responses: {
+                    'default': {
+                        message: `🤝 **I'm here to help with complex questions!**
+                        
+I've detected you might need specialized assistance. Let me connect you with our Medicare experts who can provide personalized guidance.`,
+                        breakdown: {
+                            'Your Conversation Summary': 'Prepared for agent',
+                            'Priority Level': 'High - OBBBA Benefits',
+                            'Estimated Wait Time': '< 2 minutes',
+                            'Specialist Type': 'Medicare Benefits Counselor',
+                            'Previous Questions': 'Documented & Ready'
+                        },
+                        follow_up: '📞 I\'ve prepared a complete summary of our conversation for the human agent, so you won\'t need to repeat yourself. Connecting you now...'
+                    }
+                }
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('chat-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        });
+
+        // Agent selection
+        document.querySelectorAll('.agent-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const agentType = this.getAttribute('data-agent');
+                selectAgent(agentType);
+            });
+        });
+
+        function selectAgent(agentType) {
+            // Update UI
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.querySelector(`[data-agent="${agentType}"]`).classList.add('active');
+            
+            // Update chat header
+            const agentData = agentResponses[agentType];
+            document.getElementById('chat-title').textContent = agentData.title;
+            document.getElementById('chat-subtitle').textContent = agentData.subtitle;
+            
+            currentAgent = agentType;
+            
+            // Send activation message
+            addMessage('ai', `✅ **${agentData.title}** activated! I'm ready to help you with specialized assistance. What would you like to know?`);
+        }
+
+        function quickAction(action) {
+            const actionMap = {
+                'monthly-costs': 'Show me my monthly healthcare costs after OBBBA',
+                'compare-plans': 'Help me compare Medicare plans with OBBBA benefits',
+                'explain-eob': 'Explain my latest medical bill',
+                'wellness-reminders': 'Show my wellness reminders and upcoming care'
+            };
+            
+            document.getElementById('chat-input').value = actionMap[action];
+            sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessage('user', message);
+            input.value = '';
+            
+            // Show typing indicator
+            showTyping();
+            
+            // Process message
+            setTimeout(() => {
+                processMessage(message);
+                hideTyping();
+            }, 1500);
+        }
+
+        function processMessage(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Determine response based on message and current agent
+            let response;
+            
+            if (lowerMessage.includes('monthly') || lowerMessage.includes('cost')) {
+                if (!currentAgent) selectAgent('cost-calculator');
+                response = agentResponses['cost-calculator'].responses['monthly-costs'];
+            } else if (lowerMessage.includes('compare') || lowerMessage.includes('plan')) {
+                if (!currentAgent) selectAgent('plan-guidance');
+                response = agentResponses['plan-guidance'].responses['compare-plans'];
+            } else if (lowerMessage.includes('eob') || lowerMessage.includes('bill') || lowerMessage.includes('explain')) {
+                if (!currentAgent) selectAgent('billing-transparency');
+                response = agentResponses['billing-transparency'].responses['explain-eob'];
+            } else if (lowerMessage.includes('wellness') || lowerMessage.includes('reminder') || lowerMessage.includes('health')) {
+                if (!currentAgent) selectAgent('wellness-outreach');
+                response = agentResponses['wellness-outreach'].responses['wellness-reminders'];
+            } else if (lowerMessage.includes('help') || lowerMessage.includes('support') || lowerMessage.includes('agent')) {
+                if (!currentAgent) selectAgent('support');
+                response = agentResponses['support'].responses['default'];
+            } else {
+                // Default intelligent response
+                response = {
+                    message: `🤖 I understand you're asking about "${message}". Let me help you with that using my OBBBA knowledge base.
+                    
+Based on your profile, here's what I can tell you:`,
+                    breakdown: {
+                        'Your OBBBA Senior Deduction': '$12,000 (married)',
+                        'Social Security Tax Status': 'Untaxed - Saves ~$540/year',
+                        'SALT Deduction Cap': '$40,000 (helps CA residents)',
+                        'Medicare Premium Impact': 'Reduced effective cost',
+                        'Recommended Action': 'Review plan options'
+                    },
+                    follow_up: 'Would you like me to activate a specific agent to dive deeper into any of these areas?'
+                };
+            }
+            
+            // Add AI response
+            addMessage('ai', response.message, response.breakdown, response.follow_up);
+        }
+
+        function addMessage(type, message, breakdown = null, followUp = null) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            let content = `<div class="message-bubble">${message}`;
+            
+            if (breakdown) {
+                content += '<div class="cost-breakdown">';
+                Object.entries(breakdown).forEach(([key, value]) => {
+                    content += `<div class="cost-item"><span>${key}</span><span>${value}</span></div>`;
+                });
+                content += '</div>';
+            }
+            
+            if (followUp) {
+                content += `<br><br>${followUp}`;
+            }
+            
+            content += '</div>';
+            messageDiv.innerHTML = content;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            messageHistory.push({ type, message, breakdown, followUp });
+        }
+
+        function showTyping() {
+            document.getElementById('typing-indicator').style.display = 'flex';
+        }
+
+        function hideTyping() {
+            document.getElementById('typing-indicator').style.display = 'none';
+        }
+
+        // Add some demo interactions after page load
+        setTimeout(() => {
+            addMessage('ai', `💡 **Quick Demo Tip**: Try clicking on the "Show My Monthly Costs" button to see how I calculate your real healthcare expenses after OBBBA benefits!`);
+        }, 2000);
+    </script>
+</body>
+</html>
